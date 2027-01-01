@@ -6,6 +6,12 @@ PY=/www/server/panel/pyenv/bin/python3
 [ -x "$PY" ] || PY=python3
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+# keep the /softs/third icon in sync after upgrades / panel updates
+if [ -f "$SRC/icon.png" ] && [ -d "$PANEL/BTPanel/static/img/soft_ico" ]; then
+    cp -f "$SRC/icon.png" "$PANEL/BTPanel/static/img/soft_ico/ico-country_allow.png" 2>/dev/null || true
+    chmod 644 "$PANEL/BTPanel/static/img/soft_ico/ico-country_allow.png" 2>/dev/null || true
+fi
+
 "$PY" - "$PANEL" "$SRC" <<'PYEOF'
 import sys, os, time, re, json
 

@@ -39,6 +39,12 @@ fi
 chmod 600 "$PLUGIN"/*.py "$PLUGIN"/index.html "$PLUGIN"/info.json "$PLUGIN"/*.sh 2>/dev/null || true
 [ -f "$PLUGIN"/templates/index.html ] && chmod 600 "$PLUGIN"/templates/index.html || true
 [ -f "$PLUGIN"/icon.png ] && chmod 600 "$PLUGIN"/icon.png || true
+# refresh the icon shown in /softs/third (the panel copies it on install; this covers upgrades)
+ICO_DIR="$PANEL/BTPanel/static/img/soft_ico"
+if [ -f "$PLUGIN"/icon.png ] && [ -d "$ICO_DIR" ]; then
+    cp -f "$PLUGIN"/icon.png "$ICO_DIR/ico-country_allow.png" 2>/dev/null || true
+    chmod 644 "$ICO_DIR/ico-country_allow.png" 2>/dev/null || true
+fi
 
 echo "[3/6] patching panel UI (firewall tab)"
 bash "$PLUGIN/repair.sh"

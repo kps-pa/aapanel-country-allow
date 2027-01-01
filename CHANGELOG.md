@@ -9,6 +9,8 @@
 - Mail server preset confirmation uses an in-page modal dialog instead of `window.confirm()`.
 - `repair.sh` derives the panel build version from `index_new.html` instead of a hardcoded timestamp.
 - `build.sh` passes the `info.json` path as an argument instead of interpolating it into Python code.
+- New plugin icon (green globe with check mark, 128×128); `install.sh` refreshes
+  `BTPanel/static/img/soft_ico/ico-country_allow.png` on upgrade.
 
 ### Fixed
 - Admin access safety check now tests whether the current IP is covered by whitelist, custom or
