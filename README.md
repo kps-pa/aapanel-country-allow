@@ -1,3 +1,5 @@
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/Z7K12DKGOO)
+
 # country_allow — aaPanel plugin (allow only selected countries)
 
 Third-party aaPanel plugin (version 1.4). Import via **App Store → /softs/third → Import plugins**.
