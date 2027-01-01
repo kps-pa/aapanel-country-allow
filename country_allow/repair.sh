@@ -99,6 +99,29 @@ if os.path.exists(vs):
 else:
     print('WARN: view-security.js not found')
 
+# 1c) home page / pinned software tile: open the firewall tab directly instead of
+#     the diagnostics popup (the /softs/third Setting button still opens the popup)
+HOME_CLICK = 'if(e.name===`country_allow`){window.location.href=`/security/firewall?action=firewall-country-allow`;return}'
+home_pat = re.compile(
+    r'(async function [A-Za-z_$][\w$]*\(e\)\{)'
+    r'(\[`mysql`,`nginx`,`pureftpd`,`redis`,`mongodb`,`apache`,`memcached`,`openlitespeed`,`pdns`\]\.includes\(e\.name\)\?)'
+)
+for fn in ('app.js', 'app-legacy.js'):
+    fp = os.path.join(panel, 'BTPanel/static/vite/js', fn)
+    if not os.path.exists(fp):
+        continue
+    s = open(fp, 'r', encoding='utf-8').read()
+    if HOME_CLICK in s:
+        print(fn + ': home tile already patched')
+        continue
+    s2, n = home_pat.subn(lambda m: m.group(1) + HOME_CLICK + m.group(2), s, count=1)
+    if n and s2 != s:
+        open(fp + '.bak.country_allow.' + ts, 'w', encoding='utf-8').write(s)
+        open(fp, 'w', encoding='utf-8').write(s2)
+        changed.append(fn + ' (home tile)')
+    else:
+        print('WARN: home tile anchor not found in ' + fn)
+
 # 2) cache-bust view-security.js import in app.js
 aj = os.path.join(panel, 'BTPanel/static/vite/js/app.js')
 if os.path.exists(aj):

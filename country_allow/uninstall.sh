@@ -73,6 +73,12 @@ def fix_fh(s):
 edit(os.path.join(panel, 'BTPanel/static/vite/js/view-security.js'), fix_vs)
 edit(os.path.join(panel, 'BTPanel/templates/default/firewall.html'), fix_fh)
 
+def fix_home(s):
+    return s.replace('if(e.name===`country_allow`){window.location.href=`/security/firewall?action=firewall-country-allow`;return}', '')
+
+edit(os.path.join(panel, 'BTPanel/static/vite/js/app.js'), fix_home)
+edit(os.path.join(panel, 'BTPanel/static/vite/js/app-legacy.js'), fix_home)
+
 # remove backup files created by repair.sh
 removed_bak = 0
 for d in (os.path.join(panel, 'BTPanel/static/vite/js'),

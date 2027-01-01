@@ -106,6 +106,10 @@ The firewall page has no plugin hook, so `install.sh` patches panel files (with 
 - cache-bust chain: `index_new.html` (`index.js?v=`, `app.js?v=`) → `index.js` → `app.js`
   (`view-security.js?v=`) → all vite js chunks — static files are served with
   `Cache-Control: max-age=86400`, so every URL in the module graph must change
+- `BTPanel/static/vite/js/app.js` / `app-legacy.js` — clicking the pinned **Country Allow** tile on
+  the home page (or Software list) navigates directly to
+  `/security/firewall?action=firewall-country-allow`; the `/softs/third` **Setting** button still
+  opens the diagnostics popup
 - `BTPanel/templates/default/firewall.html` — adds the 5th sub-tab for the legacy `/v2/firewall` page
 
 After a panel update run `bash /www/server/panel/plugin/country_allow/repair.sh` to re-apply.

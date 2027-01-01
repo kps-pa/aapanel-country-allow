@@ -7,6 +7,9 @@
   to the ipset at apply time, but it is no longer persisted as a whitelist entry; the Custom
   allowlist shows only manually added whitelist and custom entries.
 - Mail server preset confirmation uses an in-page modal dialog instead of `window.confirm()`.
+- Clicking the pinned **Country Allow** tile on the home page now navigates directly to
+  `/security/firewall?action=firewall-country-allow` (the `/softs/third` Setting popup is unchanged);
+  `uninstall.sh` reverts the home-page patch.
 - `repair.sh` derives the panel build version from `index_new.html` instead of a hardcoded timestamp.
 - `build.sh` passes the `info.json` path as an argument instead of interpolating it into Python code.
 - New plugin icon (green outline globe with IP pin, transparent background, 128×128);
