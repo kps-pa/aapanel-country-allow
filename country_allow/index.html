@@ -1,0 +1,296 @@
+<style>
+  .ca-pop, .ca-pop * { box-sizing: border-box; }
+  .ca-pop {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 13px; line-height: 1.5; color: #2b2f36; padding: 14px 16px 0; background: #fff;
+    width: 100%; max-width: none; margin: 0;
+    max-height: calc(100vh - 96px); overflow-y: auto; overscroll-behavior: contain;
+  }
+  .ca-pop h1 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+  .ca-pop .ca-sub { color: #8a909a; margin: 3px 0 0; }
+  .ca-pop .ca-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .ca-pop .ca-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .ca-pop .ca-badge .ca-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .ca-pop .ca-badge.ok { color: #1b8f32; background: #eef8f0; }
+  .ca-pop .ca-badge.warn { color: #9a6a12; background: #fdf6ec; }
+  .ca-pop .ca-badge.err { color: #b93a36; background: #fdf1f0; }
+  .ca-pop .ca-badge.busy { color: #5b6270; background: #eef0f3; }
+  .ca-pop .ca-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+  .ca-pop .ca-tile { border: 1px solid #e6e8ec; border-radius: 8px; padding: 8px 10px; background: #fff; min-width: 0; }
+  .ca-pop .ca-tile .k { font-size: 11px; color: #8a909a; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ca-pop .ca-tile .v { margin-top: 2px; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+  .ca-pop .ca-tile .v.ok { color: #1b8f32; }
+  .ca-pop .ca-tile .v.warn { color: #b07a1c; }
+  .ca-pop .ca-tile .v.err { color: #d9534f; }
+  .ca-pop .ca-section-title { font-size: 12px; font-weight: 600; color: #5b6270; text-transform: uppercase; letter-spacing: .04em; margin: 0 0 8px; }
+  .ca-pop .ca-checks { border: 1px solid #e6e8ec; border-radius: 8px; overflow: hidden; margin-bottom: 14px; }
+  .ca-pop .ca-check { display: flex; gap: 10px; padding: 9px 12px; border-bottom: 1px solid #f1f2f4; align-items: flex-start; }
+  .ca-pop .ca-check:last-child { border-bottom: 0; }
+  .ca-pop .ca-check .ca-st { flex: none; width: 18px; height: 18px; border-radius: 50%; margin-top: 1px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #fff; }
+  .ca-pop .ca-check .ca-st.ok { background: #20a53a; }
+  .ca-pop .ca-check .ca-st.warn { background: #e6a23c; }
+  .ca-pop .ca-check .ca-st.error { background: #d9534f; }
+  .ca-pop .ca-check .ca-st.info { background: #8a909a; }
+  .ca-pop .ca-check .ca-body { flex: 1; min-width: 0; }
+  .ca-pop .ca-check .ca-title { font-weight: 600; }
+  .ca-pop .ca-check .ca-detail { color: #5b6270; margin-top: 1px; word-break: break-word; }
+  .ca-pop .ca-check .ca-advice { color: #8a6d3b; background: #fdf6ec; border-radius: 6px; padding: 4px 8px; margin-top: 5px; font-size: 12px; }
+  .ca-pop .ca-check .ca-tag { flex: none; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; margin-top: 1px; }
+  .ca-pop .ca-check .ca-tag.ok { color: #1b8f32; background: #eef8f0; }
+  .ca-pop .ca-check .ca-tag.warn { color: #9a6a12; background: #fdf6ec; }
+  .ca-pop .ca-check .ca-tag.error { color: #b93a36; background: #fdf1f0; }
+  .ca-pop .ca-check .ca-tag.info { color: #5b6270; background: #eef0f3; }
+  .ca-pop .ca-note { border: 1px solid #dbe7f5; background: #f4f8fd; color: #3b5570; border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; font-size: 12px; line-height: 1.6; }
+  .ca-pop .ca-note b { display: block; margin-bottom: 3px; color: #2b4a6b; }
+  .ca-pop .ca-note ul { margin: 4px 0 0; padding-left: 18px; }
+  .ca-pop .ca-note li { margin-bottom: 2px; }
+  .ca-pop .ca-toggle { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-top: 1px solid #f1f2f4; color: #5b6270; cursor: pointer; user-select: none; font-size: 12px; }
+  .ca-pop .ca-toggle:hover { background: #f8faf9; }
+  .ca-pop .ca-toggle .ca-chev { display: inline-block; transition: transform .15s; }
+  .ca-pop .ca-toggle.open .ca-chev { transform: rotate(90deg); }
+  .ca-pop .ca-passed { display: none; }
+  .ca-pop .ca-passed.open { display: block; }
+  .ca-pop .ca-passed .ca-check { background: #fafbfc; }
+  .ca-pop .ca-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: sticky; bottom: 0; background: #fff; padding: 10px 0 14px; border-top: 1px solid #eef0f3; }
+  .ca-pop .ca-foot .ca-spacer { flex: 1; }
+  .ca-pop .ca-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 14px; border: 1px solid #d5d9df; border-radius: 6px; background: #fff; color: #2b2f36; cursor: pointer; white-space: nowrap; font: inherit; transition: border-color .15s, color .15s, background .15s; }
+  .ca-pop .ca-btn:hover { border-color: #20a53a; color: #1b8f32; }
+  .ca-pop .ca-btn.primary { background: #20a53a; border-color: #20a53a; color: #fff; }
+  .ca-pop .ca-btn.primary:hover { background: #1b8f32; border-color: #1b8f32; color: #fff; }
+  .ca-pop .ca-btn.danger { border-color: #e3b4b2; color: #d9534f; }
+  .ca-pop .ca-btn.danger:hover { background: #d9534f; border-color: #d9534f; color: #fff; }
+  .ca-pop .ca-btn:disabled { opacity: .5; cursor: not-allowed; }
+  .ca-pop .ca-msg { color: #8a909a; font-size: 12px; }
+  .ca-pop .ca-msg.err { color: #d9534f; }
+  .ca-pop .ca-actions { border: 1px solid #e6e8ec; border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; display: none; }
+  .ca-pop .ca-actions.show { display: block; }
+  .ca-pop .ca-actions ul { margin: 4px 0 0; padding-left: 18px; }
+  @media (max-width: 560px) {
+    .ca-pop .ca-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+<div class="ca-pop" id="caPop">
+  <div class="ca-head">
+    <div>
+      <h1>Country Allow — Diagnostics</h1>
+      <p class="ca-sub">Version <span id="caVersion">–</span> · Inspect plugin health, rule integrity, panel compatibility and suspicious findings. Repairs can be applied directly from this dialog.</p>
+    </div>
+    <span class="ca-badge busy" id="caBadge"><span class="ca-dot"></span>Checking…</span>
+  </div>
+
+  <div class="ca-tiles">
+    <div class="ca-tile"><div class="k">Protection</div><div class="v" id="caTEnabled">–</div></div>
+    <div class="ca-tile"><div class="k">Countries</div><div class="v" id="caTCountries">–</div></div>
+    <div class="ca-tile"><div class="k">IPv4 entries</div><div class="v" id="caTV4">–</div></div>
+    <div class="ca-tile"><div class="k">IPv6 entries</div><div class="v" id="caTV6">–</div></div>
+  </div>
+
+  <div class="ca-section-title">Diagnostic checks</div>
+  <div class="ca-checks" id="caChecks"></div>
+
+  <div class="ca-actions" id="caActions">
+    <div class="ca-section-title" style="margin-bottom:4px">Repair actions</div>
+    <ul id="caActionList"></ul>
+  </div>
+
+  <div class="ca-note" id="caNote">
+    <b>Recommendations</b>
+    <ul>
+      <li>Compatibility should be verified after every panel update, as user interface files may have changed.</li>
+      <li>IP lists and firewall rules should be reviewed before enabling protection, and confirmation should be completed within 120 seconds; otherwise the rules will be rolled back automatically.</li>
+      <li>It is recommended to add an administrator IP address or a Dynamic DNS hostname to the allowlist before enabling protection to prevent loss of server access.</li>
+      <li>If an issue cannot be resolved with the Fix issues button, please reinstall the plugin via App Store &gt; /softs/third &gt; Import plugins.</li>
+    </ul>
+  </div>
+
+  <div class="ca-foot">
+    <button class="ca-btn" id="caBtnRefresh" onclick="caDiagnose()">Run diagnostics</button>
+    <button class="ca-btn danger" id="caBtnFix" onclick="caFix()" disabled>Fix issues</button>
+    <span class="ca-spacer"></span>
+    <span class="ca-msg" id="caMsg"></span>
+    <button class="ca-btn primary" onclick="caOpenSettings()">Open Country Allow settings</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  function getToken() {
+    try {
+      var el = document.getElementById('request_token_head');
+      if (el) {
+        var t = el.getAttribute('token');
+        if (t) return t;
+      }
+    } catch (e) {}
+    try {
+      var m = document.cookie.match(/(?:^|;\s*)request_token_head=([^;]+)/);
+      if (m) return decodeURIComponent(m[1]);
+    } catch (e) {}
+    return '';
+  }
+
+  function api(method, data) {
+    var body = new URLSearchParams();
+    if (data) { for (var k in data) body.append(k, data[k]); }
+    return fetch('/country_allow/' + method + '.json', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'x-http-token': getToken(), 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: body.toString()
+    }).then(function (r) { return r.json(); }).then(function (r) {
+      if (r && (r.status === -1 || r.status === false)) {
+        var msg = r.message !== undefined ? r.message : r.msg;
+        throw new Error(typeof msg === 'string' ? msg : JSON.stringify(msg || r));
+      }
+      return r && r.message !== undefined ? r.message : r;
+    });
+  }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = String(text);
+    return e;
+  }
+
+  function setMsg(text, isErr) {
+    var m = document.getElementById('caMsg');
+    m.textContent = text || '';
+    m.className = 'ca-msg' + (isErr ? ' err' : '');
+  }
+
+  function setBadge(kind, text) {
+    var b = document.getElementById('caBadge');
+    b.className = 'ca-badge ' + kind;
+    b.textContent = '';
+    b.appendChild(el('span', 'ca-dot'));
+    b.appendChild(document.createTextNode(text));
+  }
+
+  function statusSymbol(st) {
+    return st === 'ok' ? '✓' : st === 'error' ? '!' : st === 'warn' ? '!' : 'i';
+  }
+
+  function checkRow(c) {
+    var row = el('div', 'ca-check');
+    row.appendChild(el('span', 'ca-st ' + c.status, statusSymbol(c.status)));
+    var body = el('div', 'ca-body');
+    body.appendChild(el('div', 'ca-title', c.title));
+    body.appendChild(el('div', 'ca-detail', c.detail));
+    if (c.advice) body.appendChild(el('div', 'ca-advice', c.advice));
+    row.appendChild(body);
+    var tag = el('span', 'ca-tag ' + c.status, c.status === 'ok' ? 'OK' : c.status === 'error' ? 'Issue' : c.status === 'warn' ? 'Attention' : 'Info');
+    row.appendChild(tag);
+    return row;
+  }
+
+  function renderChecks(checks) {
+    var box = document.getElementById('caChecks');
+    box.textContent = '';
+    var all = checks || [];
+    var attention = all.filter(function (c) { return c.status !== 'ok'; });
+    var passed = all.filter(function (c) { return c.status === 'ok'; });
+    if (!attention.length) {
+      var okRow = el('div', 'ca-check');
+      okRow.appendChild(el('span', 'ca-st ok', '✓'));
+      var okBody = el('div', 'ca-body');
+      okBody.appendChild(el('div', 'ca-title', 'All checks passed'));
+      okBody.appendChild(el('div', 'ca-detail', passed.length + ' checks passed with no issues.'));
+      okRow.appendChild(okBody);
+      okRow.appendChild(el('span', 'ca-tag ok', 'OK'));
+      box.appendChild(okRow);
+    } else {
+      attention.forEach(function (c) { box.appendChild(checkRow(c)); });
+    }
+    if (passed.length) {
+      var toggle = el('div', 'ca-toggle');
+      toggle.id = 'caToggle';
+      toggle.appendChild(el('span', 'ca-chev', '▸'));
+      var label = el('span', null, 'Show ' + passed.length + ' passed check' + (passed.length === 1 ? '' : 's'));
+      toggle.appendChild(label);
+      var group = el('div', 'ca-passed');
+      group.id = 'caPassed';
+      passed.forEach(function (c) { group.appendChild(checkRow(c)); });
+      toggle.onclick = function () {
+        var open = group.classList.toggle('open');
+        toggle.classList.toggle('open', open);
+        label.textContent = (open ? 'Hide ' : 'Show ') + passed.length + ' passed check' + (passed.length === 1 ? '' : 's');
+      };
+      box.appendChild(toggle);
+      box.appendChild(group);
+    }
+  }
+
+  function renderResult(r) {
+    var s = r.summary || {};
+    document.getElementById('caTEnabled').textContent = r.enabled ? 'Enabled' : 'Disabled';
+    document.getElementById('caTEnabled').className = 'v ' + (r.enabled ? 'ok' : '');
+    document.getElementById('caTCountries').textContent = r.countries || 0;
+    document.getElementById('caTV4').textContent = r.ipset_count || 0;
+    document.getElementById('caTV6').textContent = r.ipset6_count || 0;
+    if (r.version) document.getElementById('caVersion').textContent = r.version;
+    renderChecks(r.checks);
+    if (s.error > 0) setBadge('err', 'Issues found');
+    else if (s.warn > 0) setBadge('warn', 'Attention needed');
+    else setBadge('ok', 'Healthy');
+    var fixable = (r.checks || []).some(function (c) { return c.fixable; });
+    document.getElementById('caBtnFix').disabled = !fixable;
+  }
+
+  window.caDiagnose = function () {
+    setMsg('Running diagnostics…');
+    document.getElementById('caBtnRefresh').disabled = true;
+    document.getElementById('caBtnFix').disabled = true;
+    setBadge('busy', 'Checking…');
+    return api('diagnose').then(function (r) {
+      renderResult(r);
+      setMsg('');
+    }).catch(function (e) {
+      setBadge('err', 'Unavailable');
+      setMsg(e.message || 'Diagnostics failed', true);
+    }).then(function () {
+      document.getElementById('caBtnRefresh').disabled = false;
+    });
+  };
+
+  window.caFix = function () {
+    var btn = document.getElementById('caBtnFix');
+    btn.disabled = true;
+    setMsg('Applying repairs…');
+    return api('fix').then(function (r) {
+      renderResult(r);
+      var box = document.getElementById('caActions');
+      var list = document.getElementById('caActionList');
+      list.textContent = '';
+      var acts = r.actions || [];
+      if (acts.length) {
+        acts.forEach(function (a) { list.appendChild(el('li', null, a)); });
+        box.classList.add('show');
+      } else {
+        box.classList.remove('show');
+      }
+      if (r.restart) {
+        setMsg('Repairs applied. The panel will restart in a few seconds to load the updated interface.');
+        setTimeout(function () { window.location.reload(); }, 5000);
+      } else {
+        setMsg(acts.length ? 'Repairs applied.' : 'No repairs were required.');
+      }
+    }).catch(function (e) {
+      setMsg(e.message || 'Repair failed', true);
+      btn.disabled = false;
+    });
+  };
+
+  window.caOpenSettings = function () {
+    window.location.href = '/security/firewall?action=firewall-country-allow';
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', window.caDiagnose);
+  } else {
+    window.caDiagnose();
+  }
+})();
+</script>

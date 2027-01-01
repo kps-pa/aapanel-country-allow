@@ -1,0 +1,9 @@
+{
+  "name": "country_allow",
+  "title": "Country Allow",
+  "versions": "1.4",
+  "ps": "Allow only selected countries on INPUT ports, with per-port policy (IPv4 + IPv6)",
+  "author": "kps-pa",
+  "home": "https://github.com/kps-pa/aapanel-country-allow",
+  "setup_path": "/www/server/panel/plugin/country_allow"
+}

@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Country Allow</title>
+<style>
+  :root {
+    --green: #20a53a;
+    --green-dark: #1b8f32;
+    --green-soft: #eef8f0;
+    --red: #d9534f;
+    --red-soft: #fdf1f0;
+    --amber: #e6a23c;
+    --amber-soft: #fdf6ec;
+    --text: #2b2f36;
+    --muted: #8a909a;
+    --border: #e6e8ec;
+    --bg: #f5f6f8;
+    --card: #ffffff;
+    --radius: 8px;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .04);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 13px; line-height: 1.5; color: var(--text); background: #fff;
+  }
+  button, input { font: inherit; }
+
+  .page { max-width: none; width: 100%; margin: 0; padding: 12px 18px 24px; }
+  .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+  .page-head h1 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+  .page-head .desc { margin: 4px 0 0; color: var(--muted); max-width: 640px; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .badge .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .badge.on { color: var(--green-dark); background: var(--green-soft); }
+  .badge.off { color: #6b7280; background: #eef0f3; }
+  .badge.pending { color: #9a6a12; background: var(--amber-soft); }
+
+  .banner { display: none; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid #f0d9ae; background: var(--amber-soft); color: #7a5a16; border-radius: var(--radius); margin-bottom: 16px; }
+  .banner.show { display: flex; }
+  .banner .grow { flex: 1; }
+  .banner b { font-variant-numeric: tabular-nums; }
+
+  .stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .stat { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; box-shadow: var(--shadow); min-width: 0; }
+  .stat .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stat .v { margin-top: 3px; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+  .stat .v small { font-size: 11px; font-weight: 400; color: var(--muted); }
+  .ok { color: var(--green-dark); }
+  .bad { color: var(--red); }
+  .warn { color: #b07a1c; }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 16px; align-items: start; }
+  .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .card-head h2 { margin: 0; font-size: 13px; font-weight: 600; }
+  .card-head .hint { color: var(--muted); font-size: 12px; font-weight: 400; }
+  .card-body { padding: 14px 16px; }
+  .card-foot { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card-foot .spacer { flex: 1; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 14px; border: 1px solid #d5d9df; border-radius: 6px; background: #fff; color: var(--text); cursor: pointer; white-space: nowrap; transition: border-color .15s, color .15s, background .15s; }
+  .btn:hover { border-color: var(--green); color: var(--green-dark); }
+  .btn.primary { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn.primary:hover { background: var(--green-dark); border-color: var(--green-dark); color: #fff; }
+  .btn.danger { border-color: #e3b4b2; color: var(--red); }
+  .btn.danger:hover { background: var(--red); border-color: var(--red); color: #fff; }
+  .btn.sm { height: 28px; padding: 0 10px; font-size: 12px; }
+  .btn.xs { height: 24px; padding: 0 8px; font-size: 11px; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+  .input { height: 32px; padding: 0 10px; border: 1px solid #d5d9df; border-radius: 6px; outline: none; width: 100%; background: #fff; }
+  .input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(32, 165, 58, .12); }
+  .input.sm { height: 28px; font-size: 12px; }
+  .search-wrap { position: relative; flex: 1; min-width: 180px; }
+  .search-wrap .input { padding-left: 30px; }
+  .search-wrap svg { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+
+  .check { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; user-select: none; }
+  .check input { width: 15px; height: 15px; margin: 0; accent-color: var(--green); cursor: pointer; }
+  .opt-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; }
+  .opt-row + .opt-row { border-top: 1px dashed var(--border); }
+  .opt-row .lbl { display: flex; flex-direction: column; }
+  .opt-row .lbl small { color: var(--muted); font-size: 11px; }
+  .opt-row .ctl { display: flex; gap: 14px; }
+
+  .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; background: var(--green-soft); color: var(--green-dark); font-size: 12px; font-weight: 500; }
+  .chip .x { cursor: pointer; opacity: .6; font-weight: 700; }
+  .chip .x:hover { opacity: 1; }
+  .list { margin-top: 10px; border: 1px solid var(--border); border-radius: 6px; max-height: 380px; overflow: auto; }
+  .c-row { display: grid; grid-template-columns: 22px 34px minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 7px 12px; cursor: pointer; border-bottom: 1px solid #f1f2f4; }
+  .c-row:last-child { border-bottom: 0; }
+  .c-row:hover { background: #f8faf9; }
+  .c-row.sel { background: var(--green-soft); }
+  .c-row input { width: 15px; height: 15px; margin: 0; accent-color: var(--green); cursor: pointer; }
+  .c-row .cc { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: var(--muted); }
+  .c-row .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .c-row .meta { font-size: 11px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .empty { padding: 28px 16px; text-align: center; color: var(--muted); }
+
+  .entries { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+  .entry { display: flex; align-items: flex-start; gap: 8px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; background: #fafbfc; }
+  .entry .main { flex: 1; min-width: 0; }
+  .entry .val { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; word-break: break-all; }
+  .entry .val .arrow { color: var(--muted); margin: 0 4px; }
+  .entry .note { font-size: 11px; color: var(--muted); margin-top: 1px; word-break: break-word; }
+  .entry .note.self { color: var(--green-dark); }
+  .entry .tag { display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: 4px; font-size: 10px; font-weight: 600; background: #eef0f3; color: #6b7280; vertical-align: 1px; }
+  .entry .tag.ok { background: var(--green-soft); color: var(--green-dark); }
+  .entry .tag.bad { background: var(--red-soft); color: var(--red); }
+  .entry .x { cursor: pointer; color: var(--muted); font-weight: 700; padding: 0 2px; }
+  .entry .x:hover { color: var(--red); }
+  .add-row { display: flex; flex-direction: column; gap: 6px; }
+  .add-row .line { display: flex; gap: 6px; align-items: center; }
+  .add-row .line .input { min-width: 0; }
+
+  .port-row { display: grid; grid-template-columns: 88px 56px 128px minmax(0, 1fr) 18px; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; background: #fafbfc; font-size: 12px; }
+  .port-row .p-port { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .port-row .p-note { color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .port-row .tag { display: inline-block; padding: 0 5px; border-radius: 4px; font-size: 10px; font-weight: 600; background: #eef0f3; color: #6b7280; text-align: center; white-space: nowrap; }
+  .port-row .tag.ok { background: var(--green-soft); color: var(--green-dark); }
+  .port-row .tag.bad { background: var(--red-soft); color: var(--red); }
+  .port-row .x { cursor: pointer; color: var(--muted); font-weight: 700; text-align: center; }
+  .port-row .x:hover { color: var(--red); }
+
+  pre.code { margin: 0; padding: 12px 14px; background: #fafbfc; border-top: 1px solid var(--border); border-radius: 0 0 var(--radius) var(--radius); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.55; max-height: 200px; overflow: auto; white-space: pre-wrap; word-break: break-all; color: #4b5563; }
+  .card.collapsed pre.code { display: none; }
+  .card.collapsed .card-head { border-bottom: 0; }
+  .chev { transition: transform .15s; color: var(--muted); }
+  .card.collapsed .chev { transform: rotate(-90deg); }
+
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(16, 24, 40, .45); display: none; align-items: center; justify-content: center; padding: 24px; z-index: 50; }
+  .modal-backdrop.show { display: flex; }
+  .modal { width: 640px; max-width: 100%; max-height: 82vh; background: #fff; border-radius: 10px; box-shadow: 0 18px 48px rgba(16, 24, 40, .28); display: flex; flex-direction: column; overflow: hidden; }
+  .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+  .modal-head h3 { margin: 0; font-size: 15px; font-weight: 600; }
+  .modal-head .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .modal-close { border: 0; background: transparent; font-size: 20px; line-height: 1; color: var(--muted); cursor: pointer; padding: 2px 6px; border-radius: 6px; }
+  .modal-close:hover { background: #f2f4f7; color: var(--text); }
+  .modal-tabs { display: flex; gap: 4px; padding: 10px 18px 0; border-bottom: 1px solid var(--border); }
+  .modal-tab { padding: 7px 12px; border: 0; background: transparent; color: #5b6270; cursor: pointer; border-bottom: 2px solid transparent; font-size: 13px; }
+  .modal-tab.active { color: var(--green-dark); border-bottom-color: var(--green); font-weight: 600; }
+  .modal-tab .n { color: var(--muted); font-weight: 400; margin-left: 4px; }
+  .modal-body { padding: 12px 18px; display: flex; flex-direction: column; gap: 10px; min-height: 0; flex: 1; }
+  .cidr-list { border: 1px solid var(--border); border-radius: 6px; overflow: auto; flex: 1; min-height: 180px; max-height: 46vh; }
+  .cidr-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 12px; border-bottom: 1px solid #f1f2f4; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+  .cidr-row:last-child { border-bottom: 0; }
+  .cidr-row:hover { background: #f8faf9; }
+  .cidr-row .idx { color: #b0b6bf; width: 34px; text-align: right; flex: none; }
+  .cidr-row .cidr { flex: 1; }
+  .cidr-row .copy { opacity: 0; cursor: pointer; color: var(--muted); font-size: 11px; border: 0; background: transparent; padding: 2px 6px; border-radius: 4px; }
+  .cidr-row:hover .copy { opacity: 1; }
+  .cidr-row .copy:hover { background: var(--green-soft); color: var(--green-dark); }
+  .modal-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--border); }
+  .modal-foot .hint { color: var(--muted); font-size: 12px; }
+
+  .toast { position: fixed; right: 20px; bottom: 20px; background: #2b2f36; color: #fff; padding: 9px 14px; border-radius: 6px; opacity: 0; transform: translateY(6px); transition: opacity .2s, transform .2s; pointer-events: none; box-shadow: 0 6px 18px rgba(0,0,0,.18); z-index: 60; }
+  .toast.show { opacity: 1; transform: none; }
+  .toast.err { background: var(--red); }
+
+  @media (max-width: 980px) {
+    .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .page { padding: 10px 12px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h1>Country Allow</h1>
+      <p class="desc">Restrict inbound traffic to the selected countries, with per-port exceptions (for example mail ports). Connections from any other region are dropped. IP ranges are sourced from ipdeny.com and refreshed daily.</p>
+    </div>
+    <span class="badge off" id="statusBadge"><span class="dot"></span>Disabled</span>
+  </div>
+
+  <div class="banner" id="banner">
+    <div class="grow">New rules are active. Confirm within <b id="countdown">--</b>s, otherwise they will be rolled back automatically.</div>
+    <button class="btn primary sm" onclick="confirmApply()">Confirm</button>
+    <button class="btn danger sm" onclick="rollback()">Roll back</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="k">Status</div><div class="v" id="stStatus">–</div></div>
+    <div class="stat"><div class="k">Countries</div><div class="v" id="stCountries">0</div></div>
+    <div class="stat"><div class="k">IPv4 entries</div><div class="v" id="stIpset">0</div></div>
+    <div class="stat"><div class="k">IPv6 entries</div><div class="v" id="stIpset6">0</div></div>
+    <div class="stat"><div class="k">Last refresh</div><div class="v" id="stRefresh" style="font-size:13px">–</div></div>
+    <div class="stat"><div class="k">Your IP</div><div class="v" id="stIp" style="font-size:13px">–</div></div>
+  </div>
+
+  <div class="grid">
+    <div class="col">
+      <div class="card">
+        <div class="card-head">
+          <h2>Allowed countries</h2>
+          <span class="hint">Select the countries that may connect</span>
+        </div>
+        <div class="card-body">
+          <div class="toolbar">
+            <div class="search-wrap">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input class="input" id="search" placeholder="Search by country name or code" oninput="renderCountries()">
+            </div>
+            <button class="btn sm" onclick="selectAll(true)">Select all</button>
+            <button class="btn sm" onclick="selectAll(false)">Clear</button>
+          </div>
+          <div class="chips" id="chips"></div>
+          <div class="list" id="countries"></div>
+        </div>
+        <div class="card-foot">
+          <span class="hint" id="selCount" style="color:var(--muted);font-size:12px">0 countries selected</span>
+          <span class="spacer"></span>
+          <button class="btn" onclick="saveConfig()">Save changes</button>
+          <button class="btn primary" onclick="enable()">Enable protection</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Port policy</h2>
+          <span class="hint">Per-port country access</span>
+        </div>
+        <div class="card-body">
+          <div class="opt-row">
+            <div class="lbl">Default for unlisted ports<small>Applies to every port without a rule</small></div>
+            <div class="ctl">
+              <select class="input sm" id="defaultAccess" onchange="setDefaultAccess()" style="width:auto">
+                <option value="countries">Selected countries only</option>
+                <option value="all">Allow all countries</option>
+              </select>
+            </div>
+          </div>
+          <div class="entries" id="portRules" style="margin-top:8px"></div>
+          <div class="add-row">
+            <div class="line">
+              <input class="input sm" id="pPort" placeholder="Port or range (25, 8000-8100)" style="flex:0 0 200px">
+              <select class="input sm" id="pProto" style="flex:0 0 92px">
+                <option value="tcp">TCP</option>
+                <option value="udp">UDP</option>
+                <option value="both">TCP + UDP</option>
+              </select>
+              <select class="input sm" id="pAccess" style="flex:0 0 150px">
+                <option value="all">All countries</option>
+                <option value="countries">Selected countries</option>
+              </select>
+              <input class="input sm" id="pNote" placeholder="Comment (optional)" style="flex:1">
+              <button class="btn sm" onclick="addPortRule()">Add</button>
+            </div>
+            <div class="line">
+              <button class="btn sm" onclick="applyMailPreset()">Apply mail server preset</button>
+              <span style="font-size:11px;color:var(--muted)">25 + 80 open to all countries · 443, 465, 587, 993, 995 restricted to selected countries</span>
+            </div>
+          </div>
+          <div id="portWarn" style="display:none;font-size:11px;color:#b45309;line-height:1.5;margin-top:6px"></div>
+          <div style="font-size:11px;color:var(--muted);line-height:1.5;margin-top:6px">Open ports accept connections from any country. Restricted ports accept only the selected countries, the whitelist, custom entries and resolved DDNS addresses. Loopback, established connections and private networks are always permitted.</div>
+        </div>
+      </div>
+
+      <div class="card collapsed" id="cardRules">
+        <div class="card-head" style="cursor:pointer" onclick="toggleCard('cardRules')">
+          <h2>Active rules</h2>
+          <span class="chev">▾</span>
+        </div>
+        <pre class="code" id="rules">–</pre>
+      </div>
+
+      <div class="card collapsed" id="cardLog">
+        <div class="card-head" style="cursor:pointer" onclick="toggleCard('cardLog')">
+          <h2>Activity log</h2>
+          <span class="chev">▾</span>
+        </div>
+        <pre class="code" id="log">–</pre>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="card">
+        <div class="card-head">
+          <h2>Traffic policy</h2>
+          <span class="hint">IP versions and Cloudflare ranges</span>
+        </div>
+        <div class="card-body">
+          <div class="opt-row">
+            <div class="lbl">IP versions<small>Protocol families to filter</small></div>
+            <div class="ctl">
+              <label class="check"><input type="checkbox" id="verV4" onchange="onVersionChange()"> IPv4</label>
+              <label class="check"><input type="checkbox" id="verV6" onchange="onVersionChange()"> IPv6</label>
+            </div>
+          </div>
+          <div class="opt-row">
+            <div class="lbl">Cloudflare IP ranges<small>Always permit Cloudflare edge IPs</small></div>
+            <div class="ctl">
+              <label class="check"><input type="checkbox" id="cfV4"> IPv4</label>
+              <label class="check"><input type="checkbox" id="cfV6"> IPv6</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Custom allowlist</h2>
+          <span class="hint">Always permitted</span>
+        </div>
+        <div class="card-body">
+          <div class="entries" id="customList"></div>
+          <div class="add-row">
+            <div class="line">
+              <input class="input sm" id="cIp" placeholder="IP address or CIDR, e.g. 203.0.113.0/24" style="flex:1.2">
+              <input class="input sm" id="cNote" placeholder="Comment (optional)" style="flex:1">
+              <button class="btn sm" onclick="addCustom()">Add</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Dynamic DNS</h2>
+          <span class="hint">Auto-allow resolved IPs</span>
+        </div>
+        <div class="card-body">
+          <div class="entries" id="ddnsList"></div>
+          <div class="add-row">
+            <div class="line">
+              <input class="input sm" id="dHost" placeholder="Hostname, e.g. home.duckdns.org" style="flex:1.2">
+              <input class="input sm" id="dNote" placeholder="Comment (optional)" style="flex:1">
+              <button class="btn sm" onclick="addDdns()">Add</button>
+            </div>
+          </div>
+          <div class="opt-row" style="margin-top:8px">
+            <div class="lbl">Check interval<small>Resolve hostnames and update rules</small></div>
+            <div class="ctl" style="align-items:center">
+              <input class="input sm" id="dInt" type="number" min="1" max="1440" value="5" style="width:64px;text-align:center" onchange="setInterval_()">
+              <span style="color:var(--muted)">minutes</span>
+            </div>
+          </div>
+          <div style="font-size:11px;color:var(--muted);line-height:1.5;margin-top:4px">Each hostname contributes only its current resolved IP. When the IP changes, the previous IP is removed automatically. If a hostname cannot be resolved, the previous IP is kept.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Maintenance</h2>
+        </div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:8px">
+          <button class="btn" onclick="refreshIps()">Refresh IP lists</button>
+          <button class="btn danger" onclick="disable()">Disable protection</button>
+          <div style="font-size:11px;color:var(--muted);line-height:1.5">IP lists: ipdeny.com (updated daily) · Country names: ipinfo.io (cached 7 days) · Cloudflare ranges: cloudflare.com</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="ipModal" onclick="if (event.target === this) closeModal()">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <div>
+        <h3 id="mTitle">–</h3>
+        <div class="sub" id="mSub">–</div>
+      </div>
+      <button class="modal-close" onclick="closeModal()" aria-label="Close">×</button>
+    </div>
+    <div class="modal-tabs">
+      <button class="modal-tab active" id="mTabV4" onclick="switchModalTab('v4')">IPv4<span class="n" id="mN4"></span></button>
+      <button class="modal-tab" id="mTabV6" onclick="switchModalTab('v6')">IPv6<span class="n" id="mN6"></span></button>
+    </div>
+    <div class="modal-body">
+      <div class="search-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="input sm" id="mSearch" placeholder="Filter ranges" oninput="renderModalList()">
+      </div>
+      <div class="cidr-list" id="mList"></div>
+    </div>
+    <div class="modal-foot">
+      <span class="hint" id="mFoot"></span>
+      <div style="display:flex;gap:8px">
+        <button class="btn sm" onclick="copyAll()">Copy all</button>
+        <button class="btn sm" onclick="closeModal()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="confirmModal" onclick="if (event.target === this) closeConfirm(false)">
+  <div class="modal" style="width:440px" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <div>
+        <h3 id="cfTitle">Confirm</h3>
+        <div class="sub" id="cfSub"></div>
+      </div>
+      <button class="modal-close" onclick="closeConfirm(false)" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body" style="padding:14px 18px">
+      <div id="cfMsg" style="color:#4b5563;line-height:1.6"></div>
+    </div>
+    <div class="modal-foot">
+      <span class="hint"></span>
+      <div style="display:flex;gap:8px">
+        <button class="btn sm" onclick="closeConfirm(false)">Cancel</button>
+        <button class="btn sm primary" id="cfOk" onclick="closeConfirm(true)">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var TOKEN = '{{ data.token }}';
+var state = { countries: [], selected: {}, status: null, timer: null, versionsInit: false, modal: { cc: '', ver: 'v4', cidrs: [] } };
+
+function api(method, data) {
+  var body = new URLSearchParams();
+  if (data) { for (var k in data) body.append(k, data[k]); }
+  return fetch('/country_allow/' + method + '.json', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'x-http-token': TOKEN, 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: body.toString()
+  }).then(function (r) { return r.json(); }).then(function (r) {
+    if (r && (r.status === -1 || r.status === false)) {
+      var msg = r.message !== undefined ? r.message : r.msg;
+      throw new Error(typeof msg === 'string' ? msg : JSON.stringify(msg || r));
+    }
+    return r && r.message !== undefined ? r.message : r;
+  });
+}
+
+function toast(msg, isErr) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isErr ? ' err' : '');
+  setTimeout(function () { t.className = 'toast'; }, 2600);
+}
+
+function el(tag, cls, text) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined && text !== null) e.textContent = String(text);
+  return e;
+}
+
+function fmtTime(ts) {
+  if (!ts) return '–';
+  var d = new Date(ts * 1000);
+  return d.toLocaleString();
+}
+
+function postCount(n) {
+  try {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'country_allow_count', count: n }, window.location.origin);
+    }
+  } catch (e) {}
+}
+
+function renderStatus() {
+  var s = state.status || {};
+  var st = document.getElementById('stStatus');
+  st.textContent = s.enabled ? 'Enabled' : 'Disabled';
+  st.className = 'v ' + (s.enabled ? 'ok' : '');
+  var badge = document.getElementById('statusBadge');
+  badge.className = 'badge ' + (s.enabled ? 'on' : 'off');
+  badge.textContent = '';
+  badge.appendChild(el('span', 'dot'));
+  badge.appendChild(document.createTextNode(s.enabled ? 'Enabled' : 'Disabled'));
+  document.getElementById('stCountries').textContent = (s.countries || []).length;
+  document.getElementById('stIpset').textContent = s.ipset_count || 0;
+  document.getElementById('stIpset6').textContent = s.ipset6_count || 0;
+  document.getElementById('stRefresh').textContent = fmtTime(s.last_refresh);
+  document.getElementById('stIp').textContent = s.client_ip || '–';
+  var b = document.getElementById('banner');
+  if (s.pending_confirm && s.pending_confirm > s.now) {
+    b.classList.add('show');
+    startCountdown(s.pending_confirm);
+  } else {
+    b.classList.remove('show');
+    stopCountdown();
+  }
+}
+
+function startCountdown(until) {
+  stopCountdown();
+  function tick() {
+    var left = Math.max(0, until - Math.floor(Date.now() / 1000));
+    document.getElementById('countdown').textContent = left;
+    if (left <= 0) { stopCountdown(); loadStatus(); }
+  }
+  tick();
+  state.timer = setInterval(tick, 1000);
+}
+
+function stopCountdown() {
+  if (state.timer) { clearInterval(state.timer); state.timer = null; }
+}
+
+function renderCountries() {
+  var q = (document.getElementById('search').value || '').toLowerCase();
+  var box = document.getElementById('countries');
+  box.textContent = '';
+  var rows = state.countries.filter(function (c) {
+    return !q || c.name.toLowerCase().indexOf(q) !== -1 || c.brief.toLowerCase().indexOf(q) !== -1;
+  });
+  if (!rows.length) box.appendChild(el('div', 'empty', 'No countries match your search.'));
+  rows.forEach(function (c) {
+    var row = el('label', 'c-row' + (state.selected[c.brief] ? ' sel' : ''));
+    var cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = !!state.selected[c.brief];
+    cb.onchange = function () { state.selected[c.brief] = cb.checked; renderCountries(); renderChips(); };
+    var cc = el('span', 'cc', c.brief);
+    var nm = el('span', 'name', c.name);
+    var parts = [];
+    if (c.v4_count) parts.push('IPv4 ' + c.v4_count);
+    if (c.v6_count) parts.push('IPv6 ' + c.v6_count);
+    if (c.v4_last_modified) parts.push(c.v4_last_modified);
+    var meta = el('span', 'meta', parts.join(' · ') || 'No cached ranges');
+    var view = el('button', 'btn xs', 'View ranges');
+    view.type = 'button';
+    view.onclick = function (e) { e.preventDefault(); e.stopPropagation(); openModal(c.brief, 'v4'); };
+    row.appendChild(cb); row.appendChild(cc); row.appendChild(nm); row.appendChild(meta); row.appendChild(view);
+    box.appendChild(row);
+  });
+  updateCounts();
+}
+
+function renderChips() {
+  var box = document.getElementById('chips');
+  box.textContent = '';
+  state.countries.forEach(function (c) {
+    if (!state.selected[c.brief]) return;
+    var chip = el('span', 'chip', c.name + ' (' + c.brief + ')');
+    var x = el('span', 'x', '×');
+    x.onclick = function () { state.selected[c.brief] = false; renderCountries(); renderChips(); };
+    chip.appendChild(x);
+    box.appendChild(chip);
+  });
+}
+
+function selectedList() {
+  return Object.keys(state.selected).filter(function (k) { return state.selected[k]; });
+}
+
+function updateCounts() {
+  var n = selectedList().length;
+  document.getElementById('selCount').textContent = n + (n === 1 ? ' country selected' : ' countries selected');
+  document.getElementById('stCountries').textContent = n;
+  postCount(n);
+}
+
+function selectAll(on) {
+  state.countries.forEach(function (c) { state.selected[c.brief] = on; });
+  renderCountries();
+  renderChips();
+}
+
+function renderCustom() {
+  var s = state.status || {};
+  var box = document.getElementById('customList');
+  box.textContent = '';
+  var custom = s.custom || [];
+  var wl = s.whitelist || [];
+  if (!custom.length && !wl.length) {
+    box.appendChild(el('div', 'empty', 'No custom entries.'));
+    return;
+  }
+  wl.forEach(function (ip) {
+    var e = el('div', 'entry');
+    var main = el('div', 'main');
+    var val = el('div', 'val', ip);
+    val.appendChild(el('span', 'tag ok', 'whitelist'));
+    main.appendChild(val);
+    main.appendChild(el('div', 'note', 'Always permitted'));
+    var x = el('span', 'x', '×');
+    x.onclick = function () { delWhitelist(ip); };
+    e.appendChild(main); e.appendChild(x);
+    box.appendChild(e);
+  });
+  custom.forEach(function (c) {
+    var e = el('div', 'entry');
+    var main = el('div', 'main');
+    main.appendChild(el('div', 'val', c.ip));
+    main.appendChild(el('div', 'note', c.comment || 'No comment'));
+    var x = el('span', 'x', '×');
+    x.onclick = function () { delCustom(c.ip); };
+    e.appendChild(main); e.appendChild(x);
+    box.appendChild(e);
+  });
+}
+
+function renderDdns() {
+  var s = state.status || {};
+  var box = document.getElementById('ddnsList');
+  box.textContent = '';
+  var list = s.ddns || [];
+  if (!list.length) {
+    box.appendChild(el('div', 'empty', 'No dynamic DNS entries.'));
+    return;
+  }
+  list.forEach(function (d) {
+    var e = el('div', 'entry');
+    var main = el('div', 'main');
+    var val = el('div', 'val');
+    val.appendChild(document.createTextNode(d.host));
+    val.appendChild(el('span', 'arrow', '→'));
+    val.appendChild(document.createTextNode(d.last_ip || '–'));
+    val.appendChild(el('span', 'tag ' + (d.ok ? 'ok' : 'bad'), d.ok ? 'resolved' : 'failed'));
+    main.appendChild(val);
+    var note = (d.comment ? d.comment + ' · ' : '') + (d.last_checked ? 'checked ' + fmtTime(d.last_checked) : 'not checked yet');
+    main.appendChild(el('div', 'note', note));
+    var x = el('span', 'x', '×');
+    x.onclick = function () { delDdns(d.host); };
+    e.appendChild(main); e.appendChild(x);
+    box.appendChild(e);
+  });
+}
+
+function portCovers(port, target) {
+  if (port.indexOf('-') !== -1) {
+    var p = port.split('-');
+    return parseInt(p[0], 10) <= target && target <= parseInt(p[1], 10);
+  }
+  return parseInt(port, 10) === target;
+}
+
+function renderPortRules() {
+  var s = state.status || {};
+  var box = document.getElementById('portRules');
+  box.textContent = '';
+  var list = s.port_rules || [];
+  var da = document.getElementById('defaultAccess');
+  if (da) da.value = s.default_access === 'all' ? 'all' : 'countries';
+  if (!list.length) {
+    box.appendChild(el('div', 'empty', 'No port rules. All ports follow the default policy above.'));
+  } else {
+    list.forEach(function (r) {
+      var row = el('div', 'port-row');
+      row.appendChild(el('span', 'p-port', r.port));
+      row.appendChild(el('span', 'tag', r.proto === 'both' ? 'tcp+udp' : r.proto));
+      row.appendChild(el('span', 'tag ' + (r.access === 'all' ? 'bad' : 'ok'), r.access === 'all' ? 'all countries' : 'selected countries'));
+      var note = el('span', 'p-note', r.comment || '–');
+      note.title = r.comment || '';
+      row.appendChild(note);
+      var x = el('span', 'x', '×');
+      x.title = 'Remove rule';
+      x.onclick = function () { delPortRule(r.port, r.proto); };
+      row.appendChild(x);
+      box.appendChild(row);
+    });
+  }
+  var warn = document.getElementById('portWarn');
+  if (warn) {
+    var risky = [];
+    var admin = ['22', '21', '23', '888', String(s.panel_port || '8888')];
+    list.forEach(function (r) {
+      if (r.access !== 'all') return;
+      for (var i = 0; i < admin.length; i++) {
+        if (portCovers(r.port, parseInt(admin[i], 10))) { risky.push(r.port + '/' + r.proto); break; }
+      }
+    });
+    if (risky.length) {
+      warn.style.display = '';
+      warn.textContent = 'Administrative ports open to all countries: ' + risky.join(', ') + '. Confirm that these services use strong authentication.';
+    } else {
+      warn.style.display = 'none';
+      warn.textContent = '';
+    }
+  }
+}
+
+function addPortRule() {
+  var port = (document.getElementById('pPort').value || '').trim();
+  if (!port) { toast('Please enter a port or port range', true); return Promise.resolve(); }
+  return api('add_port_rule', {
+    port: port,
+    proto: document.getElementById('pProto').value,
+    access: document.getElementById('pAccess').value,
+    comment: (document.getElementById('pNote').value || '').trim()
+  }).then(function () {
+    document.getElementById('pPort').value = '';
+    document.getElementById('pNote').value = '';
+    toast('Port rule saved');
+    return refreshAll();
+  }).catch(function (e) { toast(e.message, true); });
+}
+
+function delPortRule(port, proto) {
+  return api('del_port_rule', { port: port, proto: proto }).then(function () {
+    toast('Port rule removed');
+    return refreshAll();
+  }).catch(function (e) { toast(e.message, true); });
+}
+
+function setDefaultAccess() {
+  var v = document.getElementById('defaultAccess').value;
+  return api('set_default_access', { access: v }).then(function () {
+    toast('Default policy updated');
+    return refreshAll();
+  }).catch(function (e) { toast(e.message, true); });
+}
+
+var confirmState = null;
+
+function caConfirm(title, message, okLabel) {
+  return new Promise(function (resolve) {
+    confirmState = resolve;
+    document.getElementById('cfTitle').textContent = title || 'Confirm';
+    document.getElementById('cfMsg').textContent = message || '';
+    document.getElementById('cfOk').textContent = okLabel || 'Confirm';
+    document.getElementById('confirmModal').classList.add('show');
+  });
+}
+
+function closeConfirm(result) {
+  document.getElementById('confirmModal').classList.remove('show');
+  if (confirmState) {
+    var r = confirmState;
+    confirmState = null;
+    r(!!result);
+  }
+}
+
+function applyMailPreset() {
+  return caConfirm(
+    'Apply mail server preset',
+    'Ports 25 and 80 will be open to all countries; ports 443, 465, 587, 993 and 995 will be restricted to the selected countries.',
+    'Apply preset'
+  ).then(function (ok) {
+    if (!ok) return;
+    return api('apply_mail_preset').then(function () {
+      toast('Mail server preset applied');
+      return refreshAll();
+    }).catch(function (e) { toast(e.message, true); });
+  });
+}
+
+function loadStatus() {
+  return api('get_status').then(function (s) {
+    state.status = s;
+    if (!state.versionsInit) {
+      var v = s.ip_versions || [];
+      document.getElementById('verV4').checked = v.indexOf('v4') !== -1;
+      document.getElementById('verV6').checked = v.indexOf('v6') !== -1;
+      var cf = s.cloudflare || [];
+      document.getElementById('cfV4').checked = cf.indexOf('v4') !== -1;
+      document.getElementById('cfV6').checked = cf.indexOf('v6') !== -1;
+      var di = document.getElementById('dInt');
+      if (di) di.value = s.ddns_interval || 5;
+      state.versionsInit = true;
+    }
+    renderStatus();
+    renderCustom();
+    renderDdns();
+    renderPortRules();
+  });
+}
+
+function getVersions() {
+  var v = [];
+  if (document.getElementById('verV4').checked) v.push('v4');
+  if (document.getElementById('verV6').checked) v.push('v6');
+  return v;
+}
+
+function getCf() {
+  var v = [];
+  if (document.getElementById('cfV4').checked) v.push('v4');
+  if (document.getElementById('cfV6').checked) v.push('v6');
+  return v;
+}
+
+function onVersionChange() {}
+
+function loadCountries() {
+  return api('get_countries').then(function (list) {
+    state.countries = list || [];
+    state.selected = {};
+    state.countries.forEach(function (c) { state.selected[c.brief] = !!c.selected; });
+    renderCountries();
+    renderChips();
+  });
+}
+
+function loadRules() {
+  return api('get_rules').then(function (r) {
+    var lines = [];
+    lines.push('# IPv4 chain');
+    if (r.chain_error) lines.push('# chain error: ' + r.chain_error);
+    (r.chain || []).forEach(function (l) { lines.push(l); });
+    lines.push('');
+    lines.push('# IPv4 ipset ' + (r.ipset_error ? 'error: ' + r.ipset_error : ''));
+    (r.ipset || []).forEach(function (l) { lines.push(l); });
+    lines.push('');
+    lines.push('# IPv6 chain');
+    if (r.chain6_error) lines.push('# chain error: ' + r.chain6_error);
+    (r.chain6 || []).forEach(function (l) { lines.push(l); });
+    lines.push('');
+    lines.push('# IPv6 ipset ' + (r.ipset6_error ? 'error: ' + r.ipset6_error : ''));
+    (r.ipset6 || []).forEach(function (l) { lines.push(l); });
+    document.getElementById('rules').textContent = lines.join('\n') || '–';
+  });
+}
+
+function loadLog() {
+  return api('get_log').then(function (r) {
+    document.getElementById('log').textContent = ((r && r.log) || []).join('\n') || '–';
+  });
+}
+
+function refreshAll() {
+  return Promise.all([loadStatus(), loadCountries(), loadRules(), loadLog()]).catch(function (e) { toast(e.message, true); });
+}
+
+function saveConfig() {
+  var countries = selectedList();
+  if (!getVersions().length) { toast('Please select IPv4 and/or IPv6', true); return Promise.resolve(); }
+  return api('save_config', {
+    countries: JSON.stringify(countries),
+    ip_versions: JSON.stringify(getVersions()),
+    cloudflare: JSON.stringify(getCf())
+  }).then(function () {
+    toast('Changes saved');
+    return refreshAll();
+  }).catch(function (e) { toast(e.message, true); });
+}
+
+function enable() {
+  var countries = selectedList();
+  if (!countries.length) { toast('Please select at least one country', true); return Promise.resolve(); }
+  if (!getVersions().length) { toast('Please select IPv4 and/or IPv6', true); return Promise.resolve(); }
+  return api('save_config', {
+    countries: JSON.stringify(countries),
+    ip_versions: JSON.stringify(getVersions()),
+    cloudflare: JSON.stringify(getCf())
+  }).then(function () {
+    return api('enable');
+  }).then(function (r) {
+    toast('Protection enabled (IPv4: ' + (r.ipset_count || 0) + ', IPv6: ' + (r.ipset6_count || 0) + ' entries)');
+    return refreshAll();
+  }).catch(function (e) { toast(e.message, true); });
+}
+
+function disable() {
+  return api('disable').then(function () {
+    toast('Protection disabled');
+    return refreshAll();
+  }).catch(function (e) { toast(e.message, true); });
+}
+
+function confirmApply() {
+  return api('confirm_apply').then(function () {
+    toast('Confirmed');
+    return refreshAll();
+  }).catch(function (e) { toast(e.message, true); });
+}
+
+function rollback() {
+  return api('rollback').then(function () {
+    toast('Rolled back');
+    return refreshAll();
+  }).catch(function (e) { toast(e.message, true); });
+}
+
+function refreshIps() {
+  return api('refresh_ips', {
+    countries: JSON.stringify(selectedList()),
+    ip_versions: JSON.stringify(getVersions()),
+    cloudflare: JSON.stringify(getCf())
+  }).then(function (r) {
+    var ok = Object.keys(r.refreshed || {}).length;
+    var bad = Object.keys(r.errors || {}).length;
+    toast('Refreshed ' + ok + ' countries' + (bad ? ', ' + bad + ' failed' : ''), bad > 0);
+    return refreshAll();
+  }).catch(function (e) { toast(e.message, true); });
+}
+
+function addCustom() {
+  var ip = document.getElementById('cIp').value.trim();
+  var note = document.getElementById('cNote').value.trim();
+  if (!ip) { toast('Enter an IP address or CIDR', true); return; }
+  return api('add_custom', { ip: ip, comment: note }).then(function () {
+    document.getElementById('cIp').value = '';
+    document.getElementById('cNote').value = '';
+    toast('Custom entry added');
+    return refreshAll();
+  }).catch(function (e) { toast(e.message, true); });
+}
+
+function delCustom(ip) {
+  return api('del_custom', { ip: ip }).then(function () {
+    toast('Custom entry removed');
+    return refreshAll();
+  }).catch(function (e) { toast(e.message, true); });
+}
+
+function delWhitelist(ip) {
+  return api('del_whitelist', { ip: ip }).then(function () {
+    toast('Whitelist entry removed');
+    return refreshAll();
+  }).catch(function (e) { toast(e.message, true); });
+}
+
+function addDdns() {
+  var host = document.getElementById('dHost').value.trim();
+  var note = document.getElementById('dNote').value.trim();
+  if (!host) { toast('Enter a hostname', true); return; }
+  return api('add_ddns', { host: host, comment: note }).then(function () {
+    document.getElementById('dHost').value = '';
+    document.getElementById('dNote').value = '';
+    toast('Dynamic DNS entry added');
+    return refreshAll();
+  }).catch(function (e) { toast(e.message, true); });
+}
+
+function delDdns(host) {
+  return api('del_ddns', { host: host }).then(function () {
+    toast('Dynamic DNS entry removed');
+    return refreshAll();
+  }).catch(function (e) { toast(e.message, true); });
+}
+
+function setInterval_() {
+  var v = document.getElementById('dInt').value;
+  return api('set_ddns_interval', { interval: v }).then(function (r) {
+    toast('Check interval set to ' + r.ddns_interval + ' minute(s)');
+    return refreshAll();
+  }).catch(function (e) { toast(e.message, true); });
+}
+
+/* ---- IP list modal ---- */
+function openModal(cc, ver) {
+  var c = state.countries.filter(function (x) { return x.brief === cc; })[0];
+  if (!c) return;
+  state.modal.cc = cc;
+  state.modal.ver = ver || 'v4';
+  document.getElementById('mTitle').textContent = c.name + ' (' + c.brief + ')';
+  document.getElementById('mSub').textContent = 'IP ranges from ipdeny.com';
+  document.getElementById('mN4').textContent = c.v4_count || 0;
+  document.getElementById('mN6').textContent = c.v6_count || 0;
+  document.getElementById('ipModal').classList.add('show');
+  switchModalTab(state.modal.ver);
+}
+
+function switchModalTab(ver) {
+  state.modal.ver = ver;
+  document.getElementById('mTabV4').classList.toggle('active', ver === 'v4');
+  document.getElementById('mTabV6').classList.toggle('active', ver === 'v6');
+  document.getElementById('mSearch').value = '';
+  document.getElementById('mList').textContent = '';
+  document.getElementById('mFoot').textContent = 'Loading…';
+  api('get_country_ips', { cc: state.modal.cc, version: ver }).then(function (r) {
+    state.modal.cidrs = r.ips || [];
+    if (r.last_modified) {
+      document.getElementById('mSub').textContent = 'IP ranges from ipdeny.com · updated ' + r.last_modified;
+    }
+    renderModalList();
+  }).catch(function (e) {
+    document.getElementById('mFoot').textContent = '';
+    document.getElementById('mList').textContent = '';
+    document.getElementById('mList').appendChild(el('div', 'empty', e.message || 'Failed to load ranges'));
+  });
+}
+
+function renderModalList() {
+  var q = (document.getElementById('mSearch').value || '').toLowerCase();
+  var box = document.getElementById('mList');
+  box.textContent = '';
+  var all = state.modal.cidrs || [];
+  var rows = all.filter(function (x) { return !q || x.toLowerCase().indexOf(q) !== -1; });
+  document.getElementById('mFoot').textContent = rows.length + ' of ' + all.length + ' ranges';
+  if (!rows.length) {
+    box.appendChild(el('div', 'empty', 'No ranges match the filter.'));
+    return;
+  }
+  rows.forEach(function (cidr) {
+    var row = el('div', 'cidr-row');
+    row.appendChild(el('span', 'idx', all.indexOf(cidr) + 1));
+    row.appendChild(el('span', 'cidr', cidr));
+    var cp = el('button', 'copy', 'Copy');
+    cp.onclick = function () { copyText(cidr); toast('Copied ' + cidr); };
+    row.appendChild(cp);
+    box.appendChild(row);
+  });
+}
+
+function closeModal() {
+  document.getElementById('ipModal').classList.remove('show');
+}
+
+function copyText(t) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).catch(function () {});
+  }
+}
+
+function copyAll() {
+  copyText((state.modal.cidrs || []).join('\n'));
+  toast('Copied ' + (state.modal.cidrs || []).length + ' ranges');
+}
+
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Escape') return;
+  if (document.getElementById('confirmModal').classList.contains('show')) closeConfirm(false);
+  else closeModal();
+});
+
+function toggleCard(id) {
+  var card = document.getElementById(id);
+  card.classList.toggle('collapsed');
+  if (!card.classList.contains('collapsed')) {
+    if (id === 'cardRules') loadRules();
+    if (id === 'cardLog') loadLog();
+  }
+}
+
+refreshAll();
+setInterval(function () { loadStatus().catch(function () {}); }, 15000);
+</script>
+</body>
+</html>
