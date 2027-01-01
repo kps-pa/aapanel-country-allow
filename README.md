@@ -108,7 +108,13 @@ The firewall page has no plugin hook, so `install.sh` patches panel files (with 
 
 After a panel update run `bash /www/server/panel/plugin/country_allow/repair.sh` to re-apply.
 If the tab doesn't appear after patching, restart the panel (`/etc/init.d/bt restart`) so the
-Jinja template cache picks up the new `index_new.html`.
+Jinja template cache picks up the new `index_new.html`, then **hard reload the browser** so the
+updated JS/CSS is loaded:
+
+- Windows / Linux: `Ctrl + Shift + R` (or `Ctrl + F5`)
+- macOS: `Cmd + Shift + R`
+- Or open DevTools → Network → check **Disable cache** and reload
+- Or clear the panel site's cached files (browser settings → site data)
 
 API: the UI calls `/country_allow/<method>.json` (stype `json`); `/country_allow/index.html`
 (stype `html`) is the iframe page (no CSRF header needed, token embedded via `templates/index.html`).

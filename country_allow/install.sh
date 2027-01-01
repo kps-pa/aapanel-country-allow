@@ -82,3 +82,4 @@ echo "Open: Security -> Firewall -> tab 'Country Allow'"
 echo "  (or directly: https://<panel>/country_allow/index)"
 echo
 echo "First time: select countries -> Save -> Enable (confirm within 120s or rules roll back)."
+echo "If the tab does not appear, hard reload the browser (Ctrl+Shift+R / Cmd+Shift+R)."
